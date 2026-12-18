@@ -2825,6 +2825,206 @@ local Library do
             return Icon
         end
 
+        Library.Watermark = function(self, Data)
+            Data = Data or { }
+
+            local function Option(Value, Fallback)
+                if Value == nil then
+                    return Fallback
+                end
+
+                return Value
+            end
+
+            local Watermark = {
+                Name = Data.Name or Data.name or "Watermark",
+                Icon = Data.Icon or Data.icon or "sparkles",
+                ShowFps = Option(Data.Fps, Option(Data.fps, true)),
+                ShowPing = Option(Data.Ping, Option(Data.ping, true)),
+                ShowTime = Option(Data.Time, Option(Data.time, true)),
+
+                Items = { },
+                Visible = true
+            }
+
+            local Items = { } do
+                Items["Watermark"] = Instances:Create("Frame", {
+                    Parent = Library.Holder.Instance,
+                    Name = "\0",
+                    AnchorPoint = Vector2New(0, 0),
+                    Position = UDim2New(0, 12, 0, 12),
+                    Size = UDim2New(0, 0, 0, 30),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    BorderSizePixel = 0,
+                    AutomaticSize = Enum.AutomaticSize.X,
+                    BackgroundColor3 = FromRGB(13, 15, 18)
+                })  Items["Watermark"]:AddToTheme({BackgroundColor3 = "Background"})
+
+                Instances:Create("UICorner", {
+                    Parent = Items["Watermark"].Instance,
+                    Name = "\0",
+                    CornerRadius = UDimNew(0, 6)
+                })
+
+                Instances:Create("UIStroke", {
+                    Parent = Items["Watermark"].Instance,
+                    Name = "\0",
+                    Color = FromRGB(26, 30, 36),
+                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                }):AddToTheme({Color = "Outline"})
+
+                Instances:Create("UIPadding", {
+                    Parent = Items["Watermark"].Instance,
+                    Name = "\0",
+                    PaddingRight = UDimNew(0, 10),
+                    PaddingLeft = UDimNew(0, 10)
+                })
+
+                Instances:Create("UIListLayout", {
+                    Parent = Items["Watermark"].Instance,
+                    Name = "\0",
+                    Padding = UDimNew(0, 8),
+                    FillDirection = Enum.FillDirection.Horizontal,
+                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                })
+
+                local WatermarkIcon = Library:ResolveIcon(Watermark.Icon)
+
+                Items["Icon"] = Instances:Create("ImageLabel", {
+                    Parent = Items["Watermark"].Instance,
+                    Name = "\0",
+                    ImageColor3 = FromRGB(184, 212, 255),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Image = WatermarkIcon.Image,
+                    ImageRectSize = WatermarkIcon.Size,
+                    ImageRectOffset = WatermarkIcon.Offset,
+                    BackgroundTransparency = 1,
+                    Size = UDim2New(0, 16, 0, 16),
+                    BorderSizePixel = 0,
+                    LayoutOrder = 1,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })  Items["Icon"]:AddToTheme({ImageColor3 = "Accent"})
+
+                local Order = 1
+
+                local function CreateLabel(Text, Color)
+                    Order += 1
+
+                    local NewLabel = Instances:Create("TextLabel", {
+                        Parent = Items["Watermark"].Instance,
+                        Name = "\0",
+                        FontFace = Library.Font,
+                        TextColor3 = FromRGB(200, 200, 200),
+                        BorderColor3 = FromRGB(0, 0, 0),
+                        Text = Text,
+                        Size = UDim2New(0, 0, 0, 15),
+                        BackgroundTransparency = 1,
+                        BorderSizePixel = 0,
+                        AutomaticSize = Enum.AutomaticSize.X,
+                        LayoutOrder = Order,
+                        TextSize = 14,
+                        BackgroundColor3 = FromRGB(255, 255, 255)
+                    })  NewLabel:AddToTheme({TextColor3 = Color or "Text"})
+
+                    return NewLabel
+                end
+
+                local function CreateDivider()
+                    Order += 1
+
+                    local Divider = Instances:Create("Frame", {
+                        Parent = Items["Watermark"].Instance,
+                        Name = "\0",
+                        Size = UDim2New(0, 1, 0, 14),
+                        BorderColor3 = FromRGB(0, 0, 0),
+                        BorderSizePixel = 0,
+                        LayoutOrder = Order,
+                        BackgroundColor3 = FromRGB(28, 32, 38)
+                    })  Divider:AddToTheme({BackgroundColor3 = "Element"})
+
+                    return Divider
+                end
+
+                Items["Name"] = CreateLabel(Watermark.Name)
+
+                if Watermark.ShowFps then
+                    CreateDivider()
+                    Items["Fps"] = CreateLabel("0 fps", "Dark Text")
+                end
+
+                if Watermark.ShowPing then
+                    CreateDivider()
+                    Items["Ping"] = CreateLabel("0 ms", "Dark Text")
+                end
+
+                if Watermark.ShowTime then
+                    CreateDivider()
+                    Items["Time"] = CreateLabel("00:00:00", "Dark Text")
+                end
+
+                Items["Watermark"]:MakeDraggable()
+            end
+
+            Watermark.Items = Items
+
+            function Watermark:SetVisibility(Bool)
+                Watermark.Visible = Bool
+                Items["Watermark"].Instance.Visible = Bool
+            end
+
+            function Watermark:SetName(Text)
+                Watermark.Name = Text
+                Items["Name"].Instance.Text = Text
+            end
+
+            function Watermark:SetPosition(X, Y)
+                Items["Watermark"].Instance.Position = UDim2New(0, X, 0, Y)
+            end
+
+            local Stats = game:GetService("Stats")
+            local Elapsed, Frames = 0, 0
+
+            Library:Connect(RunService.Heartbeat, function(Delta)
+                Frames += 1
+                Elapsed += Delta
+
+                if Elapsed < 0.5 then
+                    return
+                end
+
+                if Items["Fps"] then
+                    Items["Fps"].Instance.Text = MathFloor(Frames / Elapsed + 0.5) .. " fps"
+                end
+
+                if Items["Ping"] then
+                    local Success, Ping = pcall(function()
+                        return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+                    end)
+
+                    Items["Ping"].Instance.Text = (Success and MathFloor(Ping + 0.5) or 0) .. " ms"
+                end
+
+                if Items["Time"] then
+                    Items["Time"].Instance.Text = os.date("%H:%M:%S")
+                end
+
+                Frames = 0
+                Elapsed = 0
+            end)
+
+            task.defer(function()
+                task.wait()
+
+                local ScreenSize = Library.Holder.Instance.AbsoluteSize
+                local Size = Items["Watermark"].Instance.AbsoluteSize
+
+                Items["Watermark"].Instance.Position = UDim2New(0, ScreenSize.X - Size.X - 12, 0, 12)
+            end)
+
+            return Watermark
+        end
+
         Library.Page = function(self, Data)
             Data = Data or { }
 
@@ -3832,7 +4032,7 @@ local Library do
                 Flag = Data.Flag or Data.flag or Library:NextFlag(),
                 Items = Data.Items or Data.items or { "One", "Two", "Three" },
                 Default = Data.Default or Data.default or nil,
-                MaxSize = Data.MaxSize or Data.maxsize or 145,
+                MaxSize = (Data.MaxSize or Data.maxsize or 145) + 30,
                 Callback = Data.Callback or Data.callback or function() end,
                 Multi = Data.Multi or Data.multi or false,
 
@@ -3840,6 +4040,10 @@ local Library do
                 Options = { },
                 IsOpen = false
             }
+
+            if not Dropdown.Multi then
+                Dropdown.Value = nil
+            end
 
             local Items = { } do 
                 Items["Dropdown"] = Instances:Create("Frame", {
@@ -3957,14 +4161,51 @@ local Library do
                     Active = true,
                     AutomaticCanvasSize = Enum.AutomaticSize.Y,
                     ScrollBarThickness = 0,
-                    Size = UDim2New(1, -14, 1, -14),
+                    Size = UDim2New(1, -14, 1, -44),
                     BackgroundTransparency = 1,
-                    Position = UDim2New(0, 7, 0, 7),
+                    Position = UDim2New(0, 7, 0, 37),
                     BackgroundColor3 = FromRGB(255, 255, 255),
                     BorderColor3 = FromRGB(0, 0, 0),
                     BorderSizePixel = 0,
                     CanvasSize = UDim2New(0, 0, 0, 0)
                 })
+
+                Items["SearchBackground"] = Instances:Create("Frame", {
+                    Parent = Items["OptionHolder"].Instance,
+                    Name = "\0",
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Size = UDim2New(1, -14, 0, 24),
+                    Position = UDim2New(0, 7, 0, 7),
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(28, 32, 38)
+                })  Items["SearchBackground"]:AddToTheme({BackgroundColor3 = "Element"})
+
+                Instances:Create("UICorner", {
+                    Parent = Items["SearchBackground"].Instance,
+                    Name = "\0",
+                    CornerRadius = UDimNew(0, 5)
+                })
+
+                Items["Search"] = Instances:Create("TextBox", {
+                    Parent = Items["SearchBackground"].Instance,
+                    Name = "\0",
+                    FontFace = Library.Font,
+                    AnchorPoint = Vector2New(0, 0.5),
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                    PlaceholderText = "Search...",
+                    ClearTextOnFocus = false,
+                    TextSize = 14,
+                    Size = UDim2New(1, -20, 0, 15),
+                    TextColor3 = FromRGB(200, 200, 200),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Text = "",
+                    Position = UDim2New(0, 10, 0.5, 0),
+                    BackgroundTransparency = 1,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    BorderSizePixel = 0,
+                    PlaceholderColor3 = FromRGB(100, 100, 100),
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })  Items["Search"]:AddToTheme({TextColor3 = "Text", PlaceholderColor3 = "Dark Text"})
                 
                 Instances:Create("UIListLayout", {
                     Parent = Items["Holder"].Instance,
@@ -4007,6 +4248,16 @@ local Library do
                 Items["Dropdown"].Instance.Visible = Bool
             end
 
+            local function ApplySearch()
+                local Query = string.lower(Items["Search"].Instance.Text)
+
+                for Name, OptionData in Dropdown.Options do
+                    OptionData.Button.Instance.Visible = Query == "" or string.find(string.lower(Name), Query, 1, true) ~= nil
+                end
+            end
+
+            Library:Connect(Items["Search"].Instance:GetPropertyChangedSignal("Text"), ApplySearch)
+
             local Debounce = false 
             local RenderStepped 
 
@@ -4043,6 +4294,9 @@ local Library do
                         RenderStepped:Disconnect()
                         RenderStepped = nil
                     end
+
+                    Items["Search"].Instance:ReleaseFocus()
+                    Items["Search"].Instance.Text = ""
 
                     Items["OptionHolder"]:Tween(nil, {Size = UDim2New(0, Items["RealDropdown"].Instance.AbsoluteSize.X, 0, 0)})
                 end
@@ -4097,12 +4351,20 @@ local Library do
 
             function Dropdown:Set(Option)
                 if Dropdown.Multi then 
+                    if type(Option) == "string" then
+                        Option = { Option }
+                    end
+
                     if type(Option) ~= "table" then 
                         return
                     end
 
-                    Dropdown.Value = Option
-                    Library.Flags[Dropdown.Flag] = Option
+                    for Index, Value in Dropdown.Options do
+                        Value.Selected = false
+                        Value:Toggle("Inactive")
+                    end
+
+                    local Selected = { }
 
                     for Index, Value in Option do
                         local OptionData = Dropdown.Options[Value]
@@ -4113,9 +4375,13 @@ local Library do
 
                         OptionData.Selected = true 
                         OptionData:Toggle("Active")
+                        TableInsert(Selected, Value)
                     end
 
-                    Items["Value"].Instance.Text = TableConcat(Option, ", ")
+                    Dropdown.Value = Selected
+                    Library.Flags[Dropdown.Flag] = Selected
+
+                    Items["Value"].Instance.Text = #Selected > 0 and TableConcat(Selected, ", ") or "..."
                 else
                     if not Dropdown.Options[Option] then
                         return
@@ -4267,6 +4533,7 @@ local Library do
                 end)
 
                 Dropdown.Options[OptionData.Name] = OptionData
+                ApplySearch()
                 return OptionData
             end
 
@@ -4334,6 +4601,14 @@ local Library do
             end
 
             return Dropdown
+        end
+
+        Library.Sections.MultiDropdown = function(self, Data)
+            Data = Data or { }
+            Data.Multi = true
+            Data.multi = true
+
+            return Library.Sections.Dropdown(self, Data)
         end
 
         Library.Sections.Label = function(self, Name)

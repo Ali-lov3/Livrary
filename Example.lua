@@ -1,9 +1,14 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Ali-lov3/Livrary/refs/heads/main/Library.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/sametexe001/sametlibs/refs/heads/main/lds13/Library.lua"))()
 
 local Window = Library:Window({
     Name = "Window",
     SubTitle = "SubName",
     TimeRemaining = "5 years"
+})
+
+local Watermark = Library:Watermark({
+    Name = "Window",
+    Icon = "sparkles"
 })
 
 local Pages = { }
@@ -20,6 +25,15 @@ local SettingsPage = Library:CreateSettingsPage(Window)
 
 local SectionLeft = Pages[1]:Section({Name = "Section", Icon = "bot", Side = 1})
 local SectionRight = Pages[1]:Section({Name = "Section", Icon = "target", Side = 2})
+
+SectionLeft:Toggle({
+    Name = "Watermark",
+    Flag = "Watermark",
+    Default = true,
+    Callback = function(Value)
+        Watermark:SetVisibility(Value)
+    end
+})
 
 local Toggle = SectionLeft:Toggle({
     Name = "Toggle",
@@ -65,6 +79,17 @@ SectionLeft:Dropdown({
     MaxSize = 100,
     Callback = function(Value)
         print(Value)
+    end
+})
+
+SectionLeft:MultiDropdown({
+    Name = "Multi Dropdown",
+    Flag = "MultiDropdown",
+    Default = {"First", "Third"},
+    Items = {"First", "Second", "Third", "Fourth", "Fifth", "Sixth"},
+    MaxSize = 100,
+    Callback = function(Value)
+        print(table.concat(Value, ", "))
     end
 })
 
