@@ -2699,6 +2699,7 @@ local Library do
                 end
 
                 Window.Items = Items
+                Library.MainFrame = Items["MainFrame"]
             end
             
             local Debounce = false
@@ -2839,6 +2840,7 @@ local Library do
             local Watermark = {
                 Name = Data.Name or Data.name or "Watermark",
                 Icon = Data.Icon or Data.icon or "sparkles",
+                Logo = Data.Logo or Data.logo,
                 ShowFps = Option(Data.Fps, Option(Data.fps, true)),
                 ShowPing = Option(Data.Ping, Option(Data.ping, true)),
                 ShowTime = Option(Data.Time, Option(Data.time, true)),
@@ -2889,22 +2891,32 @@ local Library do
                     SortOrder = Enum.SortOrder.LayoutOrder
                 })
 
-                local WatermarkIcon = Library:ResolveIcon(Watermark.Icon)
+                local WatermarkIcon = Library:ResolveIcon(Watermark.Logo or Watermark.Icon)
 
                 Items["Icon"] = Instances:Create("ImageLabel", {
                     Parent = Items["Watermark"].Instance,
                     Name = "\0",
-                    ImageColor3 = FromRGB(184, 212, 255),
+                    ImageColor3 = Watermark.Logo and FromRGB(255, 255, 255) or FromRGB(184, 212, 255),
                     BorderColor3 = FromRGB(0, 0, 0),
                     Image = WatermarkIcon.Image,
                     ImageRectSize = WatermarkIcon.Size,
                     ImageRectOffset = WatermarkIcon.Offset,
                     BackgroundTransparency = 1,
-                    Size = UDim2New(0, 16, 0, 16),
+                    Size = UDim2New(0, 18, 0, 18),
                     BorderSizePixel = 0,
                     LayoutOrder = 1,
                     BackgroundColor3 = FromRGB(255, 255, 255)
-                })  Items["Icon"]:AddToTheme({ImageColor3 = "Accent"})
+                })
+
+                if not Watermark.Logo then
+                    Items["Icon"]:AddToTheme({ImageColor3 = "Accent"})
+                end
+
+                Instances:Create("UICorner", {
+                    Parent = Items["Icon"].Instance,
+                    Name = "\0",
+                    CornerRadius = UDimNew(0, 4)
+                })
 
                 local Order = 1
 
@@ -2962,8 +2974,6 @@ local Library do
                     CreateDivider()
                     Items["Time"] = CreateLabel("00:00:00", "Dark Text")
                 end
-
-                Items["Watermark"]:MakeDraggable()
             end
 
             Watermark.Items = Items
@@ -2978,9 +2988,36 @@ local Library do
                 Items["Name"].Instance.Text = Text
             end
 
-            function Watermark:SetPosition(X, Y)
-                Items["Watermark"].Instance.Position = UDim2New(0, X, 0, Y)
+            function Watermark:SetLogo(Logo)
+                local NewLogo = Library:ResolveIcon(Logo)
+
+                Items["Icon"].Instance.Image = NewLogo.Image
+                Items["Icon"].Instance.ImageRectSize = NewLogo.Size
+                Items["Icon"].Instance.ImageRectOffset = NewLogo.Offset
             end
+
+            local function Reposition()
+                local Frame = Items["Watermark"].Instance
+                local Size = Frame.AbsoluteSize
+                local Main = Library.MainFrame and Library.MainFrame.Instance
+                local Scale = Library.Holder.Instance:FindFirstChildOfClass("UIScale")
+                local Factor = Scale and Scale.Scale or 1
+
+                if Main and Main.Parent then
+                    local Position = Main.AbsolutePosition
+                    local MainSize = Main.AbsoluteSize
+
+                    Frame.Position = UDim2New(0, (Position.X + MainSize.X - Size.X) / Factor, 0, math.max((Position.Y - Size.Y - 6) / Factor, 4))
+                else
+                    local ScreenSize = Library.Holder.Instance.AbsoluteSize
+
+                    Frame.Position = UDim2New(0, (ScreenSize.X - Size.X) / Factor - 12, 0, 12)
+                end
+
+                Frame.Visible = Watermark.Visible
+            end
+
+            Library:Connect(RunService.RenderStepped, Reposition)
 
             local Stats = game:GetService("Stats")
             local Elapsed, Frames = 0, 0
@@ -3011,15 +3048,6 @@ local Library do
 
                 Frames = 0
                 Elapsed = 0
-            end)
-
-            task.defer(function()
-                task.wait()
-
-                local ScreenSize = Library.Holder.Instance.AbsoluteSize
-                local Size = Items["Watermark"].Instance.AbsoluteSize
-
-                Items["Watermark"].Instance.Position = UDim2New(0, ScreenSize.X - Size.X - 12, 0, 12)
             end)
 
             return Watermark

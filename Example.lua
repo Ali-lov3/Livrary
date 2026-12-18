@@ -8,7 +8,7 @@ local Window = Library:Window({
 
 local Watermark = Library:Watermark({
     Name = "Window",
-    Icon = "sparkles"
+    Logo = "131145598162617"
 })
 
 local Pages = { }
