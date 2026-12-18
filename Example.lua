@@ -1,4 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/sametexe001/sametlibs/refs/heads/main/lds13/Library.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Ali-lov3/Livrary/refs/heads/main/Library.lua"))()
 
 local Window = Library:Window({
     Name = "Window",
