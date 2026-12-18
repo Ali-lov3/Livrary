@@ -4639,6 +4639,272 @@ local Library do
             return Library.Sections.Dropdown(self, Data)
         end
 
+        Library.Sections.Divider = function(self)
+            local Divider = {
+                Window = self.Window,
+                Page = self.Page,
+                Section = self
+            }
+
+            local Items = { } do
+                Items["Divider"] = Instances:Create("Frame", {
+                    Parent = Divider.Section.Items["Content"].Instance,
+                    Name = "\0",
+                    BackgroundTransparency = 1,
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Size = UDim2New(1, 0, 0, 9),
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })
+
+                Items["Line"] = Instances:Create("Frame", {
+                    Parent = Items["Divider"].Instance,
+                    Name = "\0",
+                    AnchorPoint = Vector2New(0, 0.5),
+                    Position = UDim2New(0, 0, 0.5, 0),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Size = UDim2New(1, 0, 0, 1),
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(28, 32, 38)
+                })  Items["Line"]:AddToTheme({BackgroundColor3 = "Element"})
+            end
+
+            function Divider:SetVisibility(Bool)
+                Items["Divider"].Instance.Visible = Bool
+            end
+
+            return Divider
+        end
+
+        Library.Sections.Paragraph = function(self, Data)
+            Data = Data or { }
+
+            local Paragraph = {
+                Window = self.Window,
+                Page = self.Page,
+                Section = self,
+
+                Name = Data.Name or Data.name,
+                Text = Data.Text or Data.text or "Paragraph"
+            }
+
+            local Items = { } do
+                Items["Paragraph"] = Instances:Create("Frame", {
+                    Parent = Paragraph.Section.Items["Content"].Instance,
+                    Name = "\0",
+                    BackgroundTransparency = 1,
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Size = UDim2New(1, 0, 0, 0),
+                    BorderSizePixel = 0,
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })
+
+                Instances:Create("UIListLayout", {
+                    Parent = Items["Paragraph"].Instance,
+                    Name = "\0",
+                    Padding = UDimNew(0, 4),
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                })
+
+                if Paragraph.Name then
+                    Items["Title"] = Instances:Create("TextLabel", {
+                        Parent = Items["Paragraph"].Instance,
+                        Name = "\0",
+                        FontFace = Library.Font,
+                        TextColor3 = FromRGB(200, 200, 200),
+                        BorderColor3 = FromRGB(0, 0, 0),
+                        Text = Paragraph.Name,
+                        BackgroundTransparency = 1,
+                        Size = UDim2New(1, 0, 0, 15),
+                        BorderSizePixel = 0,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                        LayoutOrder = 1,
+                        TextSize = 14,
+                        BackgroundColor3 = FromRGB(255, 255, 255)
+                    })  Items["Title"]:AddToTheme({TextColor3 = "Text"})
+                end
+
+                Items["Text"] = Instances:Create("TextLabel", {
+                    Parent = Items["Paragraph"].Instance,
+                    Name = "\0",
+                    FontFace = Library.Font,
+                    TextColor3 = FromRGB(100, 100, 100),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Text = Paragraph.Text,
+                    BackgroundTransparency = 1,
+                    Size = UDim2New(1, 0, 0, 0),
+                    BorderSizePixel = 0,
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    TextWrapped = true,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    TextYAlignment = Enum.TextYAlignment.Top,
+                    LayoutOrder = 2,
+                    TextSize = 14,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })  Items["Text"]:AddToTheme({TextColor3 = "Dark Text"})
+            end
+
+            function Paragraph:SetText(Text)
+                Paragraph.Text = tostring(Text)
+                Items["Text"].Instance.Text = Paragraph.Text
+            end
+
+            function Paragraph:SetName(Text)
+                if Items["Title"] then
+                    Paragraph.Name = tostring(Text)
+                    Items["Title"].Instance.Text = Paragraph.Name
+                end
+            end
+
+            function Paragraph:SetVisibility(Bool)
+                Items["Paragraph"].Instance.Visible = Bool
+            end
+
+            local PageSearchData = Library.SearchItems[Paragraph.Page]
+
+            if PageSearchData and Paragraph.Name then
+                TableInsert(PageSearchData, {
+                    Element = Items["Paragraph"],
+                    Name = Paragraph.Name,
+                })
+            end
+
+            return Paragraph
+        end
+
+        Library.Sections.ProgressBar = function(self, Data)
+            Data = Data or { }
+
+            local ProgressBar = {
+                Window = self.Window,
+                Page = self.Page,
+                Section = self,
+
+                Name = Data.Name or Data.name or "Progress",
+                Min = Data.Min or Data.min or 0,
+                Max = Data.Max or Data.max or 100,
+                Default = Data.Default or Data.default or 0,
+                Suffix = Data.Suffix or Data.suffix or "%",
+                Decimals = Data.Decimals or Data.decimals or 1,
+
+                Value = 0
+            }
+
+            local Items = { } do
+                Items["ProgressBar"] = Instances:Create("Frame", {
+                    Parent = ProgressBar.Section.Items["Content"].Instance,
+                    Name = "\0",
+                    BackgroundTransparency = 1,
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Size = UDim2New(1, 0, 0, 36),
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })
+
+                Items["Text"] = Instances:Create("TextLabel", {
+                    Parent = Items["ProgressBar"].Instance,
+                    Name = "\0",
+                    FontFace = Library.Font,
+                    TextColor3 = FromRGB(100, 100, 100),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Text = ProgressBar.Name,
+                    BackgroundTransparency = 1,
+                    Size = UDim2New(0, 0, 0, 15),
+                    BorderSizePixel = 0,
+                    AutomaticSize = Enum.AutomaticSize.X,
+                    TextSize = 14,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })  Items["Text"]:AddToTheme({TextColor3 = "Dark Text"})
+
+                Items["Value"] = Instances:Create("TextLabel", {
+                    Parent = Items["ProgressBar"].Instance,
+                    Name = "\0",
+                    FontFace = Library.Font,
+                    TextColor3 = FromRGB(100, 100, 100),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Text = "0%",
+                    AnchorPoint = Vector2New(1, 0),
+                    Size = UDim2New(0, 0, 0, 15),
+                    BackgroundTransparency = 1,
+                    Position = UDim2New(1, 0, 0, 0),
+                    BorderSizePixel = 0,
+                    AutomaticSize = Enum.AutomaticSize.X,
+                    TextSize = 14,
+                    BackgroundColor3 = FromRGB(255, 255, 255)
+                })  Items["Value"]:AddToTheme({TextColor3 = "Dark Text"})
+
+                Items["Track"] = Instances:Create("Frame", {
+                    Parent = Items["ProgressBar"].Instance,
+                    Name = "\0",
+                    AnchorPoint = Vector2New(0, 1),
+                    Position = UDim2New(0, 0, 1, 0),
+                    Size = UDim2New(1, 0, 0, 10),
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(28, 32, 38)
+                })  Items["Track"]:AddToTheme({BackgroundColor3 = "Element"})
+
+                Instances:Create("UICorner", {
+                    Parent = Items["Track"].Instance,
+                    Name = "\0",
+                    CornerRadius = UDimNew(1, 0)
+                })
+
+                Items["Accent"] = Instances:Create("Frame", {
+                    Parent = Items["Track"].Instance,
+                    Name = "\0",
+                    BorderColor3 = FromRGB(0, 0, 0),
+                    Size = UDim2New(0, 0, 1, 0),
+                    BorderSizePixel = 0,
+                    BackgroundColor3 = FromRGB(184, 212, 255)
+                })  Items["Accent"]:AddToTheme({BackgroundColor3 = "Accent"})
+
+                Instances:Create("UICorner", {
+                    Parent = Items["Accent"].Instance,
+                    Name = "\0",
+                    CornerRadius = UDimNew(1, 0)
+                })
+
+                Instances:Create("UIGradient", {
+                    Parent = Items["Accent"].Instance,
+                    Name = "\0",
+                    Color = RGBSequence{RGBSequenceKeypoint(0, FromRGB(255, 255, 255)), RGBSequenceKeypoint(1, FromRGB(170, 170, 170))}
+                })
+            end
+
+            function ProgressBar:Get()
+                return ProgressBar.Value
+            end
+
+            function ProgressBar:Set(Value)
+                ProgressBar.Value = Library:Round(MathClamp(Value, ProgressBar.Min, ProgressBar.Max), ProgressBar.Decimals)
+
+                local Alpha = (ProgressBar.Value - ProgressBar.Min) / (ProgressBar.Max - ProgressBar.Min)
+
+                Items["Accent"]:Tween(TweenInfo.new(Library.Tween.Time, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = UDim2New(Alpha, 0, 1, 0)})
+                Items["Value"].Instance.Text = StringFormat("%s%s", ProgressBar.Value, ProgressBar.Suffix)
+            end
+
+            function ProgressBar:SetVisibility(Bool)
+                Items["ProgressBar"].Instance.Visible = Bool
+            end
+
+            local PageSearchData = Library.SearchItems[ProgressBar.Page]
+
+            if PageSearchData then
+                TableInsert(PageSearchData, {
+                    Element = Items["ProgressBar"],
+                    Name = ProgressBar.Name,
+                })
+            end
+
+            ProgressBar:Set(ProgressBar.Default)
+
+            return ProgressBar
+        end
+
         Library.Sections.Label = function(self, Name)
             local Label = {
                 Window = self.Window,

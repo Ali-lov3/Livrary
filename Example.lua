@@ -35,6 +35,28 @@ SectionLeft:Toggle({
     end
 })
 
+SectionRight:Paragraph({
+    Name = "Info",
+    Text = "Paragraph mit automatischem Zeilenumbruch fuer laengere Beschreibungen."
+})
+
+SectionRight:Divider()
+
+local Progress = SectionRight:ProgressBar({
+    Name = "Progress",
+    Default = 40,
+    Min = 0,
+    Max = 100,
+    Suffix = "%"
+})
+
+SectionRight:Button({
+    Name = "Progress +10",
+    Callback = function()
+        Progress:Set(Progress:Get() + 10)
+    end
+})
+
 local Toggle = SectionLeft:Toggle({
     Name = "Toggle",
     Flag = "Toggle",
